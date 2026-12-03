@@ -462,6 +462,11 @@ class JobPosting(Base):
     # The employer's own posting URL, captured via the bookmarklet.
     posting_url: Mapped[str | None] = mapped_column(String(1000), nullable=True)
     posting_url_captured_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Set at capture time from the employer's page: the work arrangement the
+    # user confirmed (a RemoteStatus value; `remote_status` is only inferred
+    # from Adzuna's text) and a short note.
+    verified_remote: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    capture_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
     dedupe_key: Mapped[str] = mapped_column(String(800), nullable=False, index=True)
     posted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     # List of {bucket, query..., first_seen_at, last_seen_at}: which searches found it.
