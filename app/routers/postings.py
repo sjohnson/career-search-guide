@@ -56,6 +56,8 @@ def capture_form(request: Request, url: str = "", title: str = "", db: Session =
             "valid_url": bool(job_postings.normalize_url(url)),
             "candidates": candidates,
             "source_for_url": job_postings.source_for_url(url) if url else "",
+            "remote_labels": REMOTE_STATUS_LABELS,
+            "note_max": job_postings.CAPTURE_NOTE_MAX,
         },
     )
 
@@ -68,6 +70,8 @@ def capture_submit(
     title: str = Form(""),
     company: str = Form(""),
     location: str = Form(""),
+    verified_remote_status: str = Form(""),
+    note: str = Form(""),
     db: Session = Depends(get_db),
 ):
     if not job_postings.normalize_url(url):
@@ -77,16 +81,20 @@ def capture_submit(
         posting = db.get(JobPosting, int(target)) if target.isdigit() else None
         if posting is None:
             return _not_found()
-        job_postings.attach_posting_url(db, posting, url)
+        job_postings.attach_posting_url(db, posting, url, verified_remote_status, note)
         outcome = "attached"
     else:
         if not title.strip() or not company.strip():
             return HTMLResponse("<p class='error'>Title and company are required.</p>", status_code=400)
-        posting, created = job_postings.create_captured_posting(db, url, title, company, location)
+        posting, created = job_postings.create_captured_posting(
+            db, url, title, company, location, verified_remote_status, note
+        )
         outcome = "created" if created else "duplicate"
 
     return templates.TemplateResponse(
-        request, "postings/captured.html", {"posting": posting, "outcome": outcome}
+        request,
+        "postings/captured.html",
+        {"posting": posting, "outcome": outcome, "remote_labels": REMOTE_STATUS_LABELS},
     )
 
 

@@ -36,11 +36,24 @@
       </label>
     </fieldset>
 
-    <div class="full-width capture-new-fields">
-      <p class="meta">For a new posting:</p>
+    <div class="full-width capture-new-fields" {% if candidates %}hidden{% endif %}>
       <label>Title<input type="text" name="title" value="{{ page_title }}"></label>
       <label>Company<input type="text" name="company" value=""></label>
       <label>Location<input type="text" name="location" value=""></label>
+    </div>
+
+    <div class="full-width capture-review-fields">
+      <label>Work arrangement (as the employer's page states it)
+        <select name="verified_remote_status">
+          <option value="">Not checked</option>
+          {% for value, label in remote_labels.items() %}
+          <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Note <span class="meta">(optional, a sentence or two)</span>
+        <textarea name="note" rows="2" maxlength="{{ note_max }}"></textarea>
+      </label>
     </div>
 
     <div class="inline-actions full-width">
@@ -49,5 +62,18 @@
     </div>
   </form>
 </section>
+<script>
+  (() => {
+    const form = document.querySelector(".capture-form");
+    const newFields = form.querySelector(".capture-new-fields");
+    const sync = () => {
+      newFields.hidden = form.querySelector('input[name="target"]:checked')?.value !== "new";
+    };
+    form.addEventListener("change", (event) => {
+      if (event.target.name === "target") sync();
+    });
+    sync();
+  })();
+</script>
 {% endif %}
 {% endblock %}

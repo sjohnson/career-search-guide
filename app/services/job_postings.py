@@ -16,7 +16,14 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from sqlalchemy.orm import Session
 
 from app.config import POSTING_VISIBLE_DAYS
-from app.models import AdzunaSettings, JobPosting, JobPostingSource, Opportunity, OpportunitySource
+from app.models import (
+    REMOTE_STATUS_LABELS,
+    AdzunaSettings,
+    JobPosting,
+    JobPostingSource,
+    Opportunity,
+    OpportunitySource,
+)
 from app.services.posting_rules import PostingRules, parse_lines  # noqa: F401 - parse_lines re-exported
 from app.utils import utcnow
 
@@ -263,17 +270,39 @@ def source_for_url(url: str) -> str:
     return JobPostingSource.MANUAL.value
 
 
-def attach_posting_url(db: Session, posting: JobPosting, url: str) -> None:
+CAPTURE_NOTE_MAX = 500
+
+
+def _apply_capture_review(posting: JobPosting, verified_remote_status: str, note: str) -> None:
+    """Record what the user checked on the employer's page. Blank inputs leave
+    earlier values alone, so re-capturing a URL never erases a note."""
+    if verified_remote_status in REMOTE_STATUS_LABELS:
+        posting.verified_remote_status = verified_remote_status
+    if note.strip():
+        posting.capture_note = note.strip()[:CAPTURE_NOTE_MAX]
+
+
+def attach_posting_url(
+    db: Session, posting: JobPosting, url: str, verified_remote_status: str = "", note: str = ""
+) -> None:
     posting.posting_url = normalize_url(url)[:1000]
     posting.posting_url_captured_at = utcnow()
+    _apply_capture_review(posting, verified_remote_status, note)
     db.commit()
 
 
 def create_captured_posting(
-    db: Session, url: str, title: str, company: str, location: str = ""
+    db: Session,
+    url: str,
+    title: str,
+    company: str,
+    location: str = "",
+    verified_remote_status: str = "",
+    note: str = "",
 ) -> tuple[JobPosting, bool]:
     """Store a hand-captured posting keyed by its normalized URL.
-    Returns (posting, created); an existing posting for the URL is returned as-is."""
+    Returns (posting, created). An existing posting for the URL is returned
+    with only the remote check and note applied."""
     normalized = normalize_url(url)[:1000]
     source = source_for_url(normalized)
     existing = (
@@ -282,6 +311,8 @@ def create_captured_posting(
         .first()
     )
     if existing is not None:
+        _apply_capture_review(existing, verified_remote_status, note)
+        db.commit()
         return existing, False
     now = utcnow()
     posting = JobPosting(
@@ -298,6 +329,7 @@ def create_captured_posting(
         first_seen_at=now,
         last_seen_at=now,
     )
+    _apply_capture_review(posting, verified_remote_status, note)
     db.add(posting)
     db.commit()
     db.refresh(posting)
