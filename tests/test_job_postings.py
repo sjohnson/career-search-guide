@@ -368,9 +368,9 @@ class TestRoutes:
         _login(client)
         page = client.get("/postings/capture", params={"url": "https://jobs.acme.com/42"}).text
         assert 'class="full-width capture-new-fields" hidden' in page
-        assert 'name="verified_remote"' in page and 'name="note"' in page
+        assert 'name="verified_remote_status"' in page and 'name="note"' in page
 
-    def test_capture_attach_saves_verified_remote_and_note(self, client, db):
+    def test_capture_attach_saves_verified_remote_status_and_note(self, client, db):
         posting = _posting(db, "1", opened_at=utcnow())
         _login(client)
         page = client.get("/postings/capture", params={"url": "https://jobs.acme.com/42"})
@@ -382,13 +382,13 @@ class TestRoutes:
                 "url": "https://jobs.acme.com/42",
                 "target": str(posting.id),
                 "location": "ignored when attaching",
-                "verified_remote": "remote",
+                "verified_remote_status": "remote",
                 "note": "  Remote US, but quarterly onsite in Denver.  ",
             },
         )
         assert "Verified: Remote." in resp.text
         db.refresh(posting)
-        assert posting.verified_remote == "remote"
+        assert posting.verified_remote_status == "remote"
         assert posting.capture_note == "Remote US, but quarterly onsite in Denver."
         assert posting.location != "ignored when attaching"
 
@@ -398,7 +398,7 @@ class TestRoutes:
             data={"csrf_token": token, "url": "https://jobs.acme.com/42", "target": str(posting.id)},
         )
         db.refresh(posting)
-        assert posting.verified_remote == "remote"
+        assert posting.verified_remote_status == "remote"
         assert posting.capture_note == "Remote US, but quarterly onsite in Denver."
 
         panel = client.get("/opportunities").text
@@ -407,9 +407,9 @@ class TestRoutes:
 
     def test_capture_ignores_unknown_remote_value(self, db):
         posting, _ = job_postings.create_captured_posting(
-            db, "https://jobs.example.com/9", "Rails Engineer", "Example", verified_remote="moon", note="x" * 600
+            db, "https://jobs.example.com/9", "Rails Engineer", "Example", verified_remote_status="moon", note="x" * 600
         )
-        assert posting.verified_remote is None
+        assert posting.verified_remote_status is None
         assert len(posting.capture_note) == job_postings.CAPTURE_NOTE_MAX
 
     def test_capture_new_posting_saves_review_fields(self, client):
@@ -423,13 +423,13 @@ class TestRoutes:
                 "target": "new",
                 "title": "Rails Dev",
                 "company": "Acme",
-                "verified_remote": "hybrid",
+                "verified_remote_status": "hybrid",
                 "note": "Hybrid, 2 days in SLC.",
             },
         )
         with SessionLocal() as s:
             posting = s.query(JobPosting).filter_by(company="Acme").one()
-            assert posting.verified_remote == "hybrid"
+            assert posting.verified_remote_status == "hybrid"
             assert posting.capture_note == "Hybrid, 2 days in SLC."
 
     def test_capture_new_posting_requires_title_and_company(self, client):

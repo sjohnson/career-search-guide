@@ -112,8 +112,8 @@
           <td>{{ job.company }}</td>
           <td>{{ job.location or '—' }}</td>
           <td{% if job.salary_is_predicted %} class="salary-estimate" title="Adzuna's estimate; the posting doesn't state a salary"{% endif %}>{{ job.salary_display }}</td>
-          {% if job.verified_remote %}
-          <td title="Verified on the employer's page">{{ adzuna_remote_labels.get(job.verified_remote, job.verified_remote) }} &#10003;</td>
+          {% if job.verified_remote_status %}
+          <td title="Verified on the employer's page">{{ adzuna_remote_labels.get(job.verified_remote_status, job.verified_remote_status) }} &#10003;</td>
           {% else %}
           <td>{{ adzuna_remote_labels.get(job.remote_status, job.remote_status or '—') }}</td>
           {% endif %}

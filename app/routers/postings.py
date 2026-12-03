@@ -70,7 +70,7 @@ def capture_submit(
     title: str = Form(""),
     company: str = Form(""),
     location: str = Form(""),
-    verified_remote: str = Form(""),
+    verified_remote_status: str = Form(""),
     note: str = Form(""),
     db: Session = Depends(get_db),
 ):
@@ -81,13 +81,13 @@ def capture_submit(
         posting = db.get(JobPosting, int(target)) if target.isdigit() else None
         if posting is None:
             return _not_found()
-        job_postings.attach_posting_url(db, posting, url, verified_remote, note)
+        job_postings.attach_posting_url(db, posting, url, verified_remote_status, note)
         outcome = "attached"
     else:
         if not title.strip() or not company.strip():
             return HTMLResponse("<p class='error'>Title and company are required.</p>", status_code=400)
         posting, created = job_postings.create_captured_posting(
-            db, url, title, company, location, verified_remote, note
+            db, url, title, company, location, verified_remote_status, note
         )
         outcome = "created" if created else "duplicate"
 

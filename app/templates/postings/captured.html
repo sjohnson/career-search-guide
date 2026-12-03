@@ -14,9 +14,9 @@
   <h1>Already saved</h1>
   <p>This URL is already stored as <strong>{{ posting.title }}</strong> · {{ posting.company }}.</p>
   {% endif %}
-  {% if posting.verified_remote or posting.capture_note %}
+  {% if posting.verified_remote_status or posting.capture_note %}
   <p class="meta">
-    {% if posting.verified_remote %}Verified: {{ remote_labels.get(posting.verified_remote, posting.verified_remote) }}.{% endif %}
+    {% if posting.verified_remote_status %}Verified: {{ remote_labels.get(posting.verified_remote_status, posting.verified_remote_status) }}.{% endif %}
     {% if posting.capture_note %}Note: {{ posting.capture_note }}{% endif %}
   </p>
   {% endif %}
