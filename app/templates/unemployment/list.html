@@ -51,7 +51,7 @@
     dateInput.max = form.dataset.weekEnding;
     form.querySelector("tbody").appendChild(row);
     form.dataset.dirty = "1";
-    row.querySelector("input").focus();
+    row.querySelector('input:not([type="hidden"])').focus();
   });
 
   // Warn before leaving with unsaved edits.

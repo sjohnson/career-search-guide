@@ -1484,13 +1484,19 @@ body {
   padding: 0.35rem 0.4rem;
 }
 
-.unemployment-table th:nth-child(1) { width: 9.5rem; }
-.unemployment-table th:nth-child(3) { width: 22%; }
+.unemployment-table th:nth-child(3) { width: 9.5rem; }
+.unemployment-table th:nth-child(5) { width: 22%; }
 
 .unemployment-table input {
   width: 100%;
   box-sizing: border-box;
   font-size: 0.9rem;
+}
+
+/* LastPass ignores data-lpignore for this icon. Its inline "display: initial
+   !important" can't be overridden, so clip it away instead. */
+.unemployment-table [data-lastpass-icon-root] {
+  clip-path: inset(50%) !important;
 }
 
 .unemployment-table .footnote-link {
