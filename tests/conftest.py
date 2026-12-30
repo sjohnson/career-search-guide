@@ -1,5 +1,6 @@
 import os
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -79,6 +80,16 @@ def clean_database():
             conn.rollback()
             conn.execute(text("PRAGMA foreign_keys=ON"))
             conn.commit()
+
+
+@pytest.fixture
+def denver_tz(monkeypatch):
+    """Run with the local zone set to Utah's, whatever the machine uses."""
+    with monkeypatch.context() as m:
+        m.setenv("TZ", "America/Denver")
+        time.tzset()
+        yield
+    time.tzset()
 
 
 @pytest.fixture

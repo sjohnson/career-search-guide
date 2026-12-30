@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 
 def utcnow() -> datetime:
@@ -11,3 +11,12 @@ def utcnow() -> datetime:
     stored timestamps raise ``TypeError``.
     """
     return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+def local_date(utc: datetime) -> date:
+    """Local calendar date of a naive UTC timestamp, comparable to ``date.today()``.
+
+    Calling ``.date()`` on a stored timestamp gives the UTC date, which is
+    already tomorrow during a US evening.
+    """
+    return utc.replace(tzinfo=timezone.utc).astimezone().date()

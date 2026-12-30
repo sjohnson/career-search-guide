@@ -5,7 +5,7 @@ due, how the three sections partition, and that each action moves people
 between them correctly. See `docs/PLANNING.md` for the design.
 """
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import uuid
 
 from sqlalchemy import text
@@ -132,6 +132,11 @@ class TestNextTouchDerivation:
         assert contact.next_touch_at == TODAY
         assert contact.is_due
         assert contact.overdue_label == "not yet contacted"
+
+    def test_never_contacted_uses_local_date_not_utc(self, denver_tz):
+        """Added at 5:30pm in Utah, when the UTC date is already tomorrow."""
+        contact = NetworkContact(name="Ada", created_at=datetime(2026, 12, 30, 0, 30))
+        assert contact.next_touch_at == date(2026, 12, 29)
 
     def test_closed_thread_is_never_due(self):
         contact = NetworkContact(

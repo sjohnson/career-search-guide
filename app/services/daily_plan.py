@@ -17,7 +17,7 @@ from app.models import (
     TaskStatus,
 )
 from app.config import DEFAULT_MISSION
-from app.utils import utcnow
+from app.utils import local_date, utcnow
 
 UNORDERED_PRIORITY = 999_999
 
@@ -302,7 +302,7 @@ def maybe_catch_up_today(db: Session, plan: DailyPlan, plan_date: date) -> None:
     actual_today = date.today()
     if plan_date != actual_today or is_sunday(actual_today):
         return
-    last = plan.last_assigned_at.date() if plan.last_assigned_at else None
+    last = local_date(plan.last_assigned_at) if plan.last_assigned_at else None
     if last != actual_today:
         assign_due_tasks(db, plan, viewing_today=True)
 
