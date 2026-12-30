@@ -1,10 +1,11 @@
-from datetime import date
+from datetime import date, datetime
 from unittest.mock import patch
 
-from app.models import MasterTask
+from app.models import DailyPlan, MasterTask
 from app.services.daily_plan import (
     build_calendar_weeks,
     is_work_day,
+    maybe_catch_up_today,
     next_work_day,
     prev_work_day,
     priority_sort_key,
@@ -63,3 +64,24 @@ class TestBuildCalendarWeeks:
         weeks = build_calendar_weeks(2026, 8)
         assert weeks[0][0] is None  # padding before Aug 1 (Saturday)
         assert weeks[0][6] == date(2026, 8, 1)
+
+
+class TestEveningTimestampsUseLocalDate:
+    """5:30pm on Dec 29 in Utah is stored as 00:30 UTC on Dec 30."""
+
+    EVENING_UTC = datetime(2026, 12, 30, 0, 30)
+
+    def test_recurring_task_starts_the_day_it_was_added(self, denver_tz):
+        task = MasterTask(task="Stretch", created_at=self.EVENING_UTC)
+        assert task.recurrence_start_date == date(2026, 12, 29)
+
+    def test_plan_filled_the_evening_before_still_catches_up(self, denver_tz):
+        today = date(2026, 12, 30)
+        plan = DailyPlan(plan_date=today, last_assigned_at=self.EVENING_UTC)
+        with (
+            patch("app.services.daily_plan.date") as mock_date,
+            patch("app.services.daily_plan.assign_due_tasks") as assign,
+        ):
+            mock_date.today.return_value = today
+            maybe_catch_up_today(None, plan, today)
+        assign.assert_called_once()

@@ -18,7 +18,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
-from app.utils import utcnow
+from app.utils import local_date, utcnow
 
 
 class DateKind(str, Enum):
@@ -241,7 +241,7 @@ class MasterTask(Base):
     def recurrence_start_date(self) -> date | None:
         if self.target_completion_date:
             return self.target_completion_date
-        return self.created_at.date() if self.created_at else None
+        return local_date(self.created_at) if self.created_at else None
 
 
 class LearningTask(Base):
@@ -568,7 +568,7 @@ class NetworkContact(Base):
             return self.next_touch_override
         if self.last_contact_at:
             return self.last_contact_at + timedelta(days=self.cadence_days or DEFAULT_CADENCE_DAYS)
-        return (self.created_at or utcnow()).date()
+        return local_date(self.created_at or utcnow())
 
     @property
     def days_overdue(self) -> int:
